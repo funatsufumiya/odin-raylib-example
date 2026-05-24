@@ -90,7 +90,7 @@ main :: proc() {
 	rl.InitWindow(1280, 720, "My First Game")
 	rl.SetWindowState({.WINDOW_RESIZABLE})
 	rl.SetTargetFPS(120)
-	rl.GuiSetStyle(i32(rl.GuiControl.DEFAULT), i32(rl.GuiDefaultProperty.TEXT_SIZE), 22)
+	rl.GuiSetStyle(rl.GuiControl.DEFAULT, i32(rl.GuiDefaultProperty.TEXT_SIZE), 22)
 	player_pos := rl.Vector2{0, 0}
 	player_vel := rl.Vector2{0, 0}
 	player_speed: f32 = 100
@@ -132,7 +132,7 @@ main :: proc() {
 	level: Level
 
 	// Load level data from file
-	if level_data, ok := os.read_entire_file("level.json", context.temp_allocator); ok {
+	if level_data, ok := os.read_entire_file("level.json", context.temp_allocator); ok != nil {
 		if json.unmarshal(level_data, &level) != nil {
 			append(&level.platforms, rl.Vector2{-20, 20})
 		}
@@ -263,7 +263,7 @@ main :: proc() {
 
 	// Save level data befor quitting
 	if level_data, err := json.marshal(level, allocator = context.temp_allocator); err == nil {
-		os.write_entire_file("level.json", level_data)
+		_ = os.write_entire_file("level.json", level_data)
 	}
 
 	delete(level.platforms)
